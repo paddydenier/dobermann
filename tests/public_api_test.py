@@ -5,7 +5,7 @@ from types import ModuleType
 import pytest
 
 import dobermann
-from dobermann import IdentityPreProcessor, PreProcessor, Segmenter
+from dobermann import IdentityPreprocessor, Preprocessor, Segmenter
 from dobermann.segmenters import graphseg, texttiling
 
 HEAVY_MODULES = ("torch", "sentence_transformers", "transformers")
@@ -22,8 +22,8 @@ TOP_LEVEL_API = {
     "EvaluationResult",
     "Embedder",
     "SentenceTransformerEmbedder",
-    "PreProcessor",
-    "IdentityPreProcessor",
+    "Preprocessor",
+    "IdentityPreprocessor",
 }
 
 TEXTTILING_API = {
@@ -140,7 +140,7 @@ def test_stage_implementations_subclass_their_base(
 
 
 def test_core_bases_are_exported():
-    assert issubclass(IdentityPreProcessor, PreProcessor)
+    assert issubclass(IdentityPreprocessor, Preprocessor)
     assert issubclass(dobermann.GraphSeg, Segmenter)
     assert issubclass(dobermann.TextTiling, Segmenter)
     assert dobermann.TextTiling is texttiling.TextTiling

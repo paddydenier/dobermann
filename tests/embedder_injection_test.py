@@ -11,7 +11,7 @@ from api.main import build_segmenters
 from dobermann import (
     Embedder,
     GraphSeg,
-    IdentityPreProcessor,
+    IdentityPreprocessor,
     SentenceTransformerEmbedder,
     TextTiling,
 )
@@ -67,30 +67,30 @@ def test_default_uses_injected_embedder(facade):
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_accepts_input_processor_and_embedder(facade):
+def test_default_accepts_preprocessor_and_embedder(facade):
     embedder = FakeEmbedder()
-    input_processor = IdentityPreProcessor()
-    segmenter = facade.default(input_processor, embedder=embedder)
+    preprocessor = IdentityPreprocessor()
+    segmenter = facade.default(preprocessor, embedder=embedder)
 
-    assert segmenter.input_processor is input_processor
+    assert segmenter.preprocessor is preprocessor
     assert segmenter.pipeline.embedder is embedder
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_accepts_input_processor_by_keyword(facade):
-    input_processor = IdentityPreProcessor()
-    segmenter = facade.default(input_processor=input_processor, embedder=FakeEmbedder())
+def test_default_accepts_preprocessor_by_keyword(facade):
+    preprocessor = IdentityPreprocessor()
+    segmenter = facade.default(preprocessor=preprocessor, embedder=FakeEmbedder())
 
-    assert segmenter.input_processor is input_processor
+    assert segmenter.preprocessor is preprocessor
     result = segmenter.segment(SENTENCES)
     assert sum(result.segment_lengths) == len(SENTENCES)
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_input_processor_is_identity(facade):
+def test_default_preprocessor_is_identity(facade):
     segmenter = facade.default(embedder=FakeEmbedder())
 
-    assert isinstance(segmenter.input_processor, IdentityPreProcessor)
+    assert isinstance(segmenter.preprocessor, IdentityPreprocessor)
 
 
 def test_segmenters_share_one_embedder():

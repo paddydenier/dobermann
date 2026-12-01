@@ -1,5 +1,5 @@
 from dobermann.embeddings import Embedder, SentenceTransformerEmbedder
-from dobermann.preprocessors import IdentityPreProcessor, PreProcessor
+from dobermann.preprocessors import IdentityPreprocessor, Preprocessor
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import AdaptiveValleyBoundaryDetector
@@ -14,31 +14,31 @@ class TextTiling(Segmenter):
 
     def __init__(
         self,
-        input_processor: PreProcessor,
+        preprocessor: Preprocessor,
         pipeline: TextTilingPipeline,
     ):
-        self.input_processor = input_processor
+        self.preprocessor = preprocessor
         self.pipeline = pipeline
 
     @classmethod
     def default(
         cls,
-        input_processor: PreProcessor | None = None,
+        preprocessor: Preprocessor | None = None,
         *,
         embedder: Embedder | None = None,
     ) -> "TextTiling":
         """Create TextTiling with the default pipeline.
 
         Args:
-            input_processor: Preprocessor applied to the input before
-                segmentation. Defaults to `IdentityPreProcessor`.
+            preprocessor: Preprocessor applied to the input before
+                segmentation. Defaults to `IdentityPreprocessor`.
             embedder: Embedder that turns sentences into vectors. Defaults to
                 a new `SentenceTransformerEmbedder.default()`, which loads its
                 own model. Passing the same embedder to several segmenters
                 shares one model between them.
         """
-        if input_processor is None:
-            input_processor = IdentityPreProcessor()
+        if preprocessor is None:
+            preprocessor = IdentityPreprocessor()
         if embedder is None:
             embedder = SentenceTransformerEmbedder.default()
 
@@ -51,10 +51,10 @@ class TextTiling(Segmenter):
         )
 
         return cls(
-            input_processor=input_processor,
+            preprocessor=preprocessor,
             pipeline=pipeline,
         )
 
     def segment(self, input) -> SegmentationResult:
-        sentences = self.input_processor.process(input)
+        sentences = self.preprocessor.process(input)
         return self.pipeline.segment(sentences)
