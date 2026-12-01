@@ -4,8 +4,8 @@ from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .community import GreedyModularityCommunityDetector
 from .graph import WeightedGraphBuilder
-from .graphseg_embeddings import GraphSegEmbeddings
 from .labeling import CommunityLabeler
+from .pipeline import GraphSegPipeline
 from .postprocessor import LabelsToSegmentsPostProcessor
 from .similarity_matrix import CosineSimilarityMatrix
 from .smoothing import MajorityVoteSmoother
@@ -17,10 +17,10 @@ class GraphSeg(Segmenter):
     def __init__(
         self,
         input_processor: PreProcessor,
-        algorithm: GraphSegEmbeddings,
+        pipeline: GraphSegPipeline,
     ):
         self.input_processor = input_processor
-        self.algorithm = algorithm
+        self.pipeline = pipeline
 
     @classmethod
     def default(
@@ -44,7 +44,7 @@ class GraphSeg(Segmenter):
         if embedder is None:
             embedder = SentenceTransformerEmbedder.default()
 
-        algorithm = GraphSegEmbeddings(
+        pipeline = GraphSegPipeline(
             embedder=embedder,
             similarity=CosineSimilarityMatrix(),
             graph=WeightedGraphBuilder(),
@@ -56,9 +56,9 @@ class GraphSeg(Segmenter):
 
         return cls(
             input_processor=input_processor,
-            algorithm=algorithm,
+            pipeline=pipeline,
         )
 
     def segment(self, input) -> SegmentationResult:
         sentences = self.input_processor.process(input)
-        return self.algorithm.segment(sentences)
+        return self.pipeline.segment(sentences)

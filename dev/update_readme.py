@@ -4,7 +4,7 @@ from pathlib import Path
 README_PATH = Path("README.md")
 
 SNIPPETS = {
-    "quickstart": Path("examples/graphseg_embeddings.py"),
+    "quickstart": Path("examples/graphseg.py"),
 }
 
 

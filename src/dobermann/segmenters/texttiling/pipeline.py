@@ -10,7 +10,7 @@ from .similarity import Similarity
 from .smoothing import SignalSmoother
 
 
-class TextTilingEmbeddings(Segmenter):
+class TextTilingPipeline(Segmenter):
     """Embedding-based TextTiling segmentation.
 
     This segmenter replaces lexical similarity with sentence
@@ -24,8 +24,12 @@ class TextTilingEmbeddings(Segmenter):
         5. Convert boundaries into segment lengths
 
     Args:
-        model:
-            SentenceTransformer model name.
+        embedder: Embedder that turns sentences into vectors.
+        similarity: Similarity between adjacent sentence embeddings.
+        smoother: Smoother applied to the similarity signal.
+        boundary: Detector that finds boundaries in the smoothed signal.
+        postprocessor: Post-processor that turns boundaries into segment
+            lengths.
     """
 
     def __init__(

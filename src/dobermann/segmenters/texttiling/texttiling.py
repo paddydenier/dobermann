@@ -3,10 +3,10 @@ from dobermann.preprocessors import IdentityPreProcessor, PreProcessor
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import AdaptiveValleyBoundaryDetector
+from .pipeline import TextTilingPipeline
 from .postprocessor import BoundaryToLengthProcessor
 from .similarity import CosineSimilarity
 from .smoothing import MovingAverageSmoother
-from .texttiling_embeddings import TextTilingEmbeddings
 
 
 class TextTiling(Segmenter):
@@ -15,10 +15,10 @@ class TextTiling(Segmenter):
     def __init__(
         self,
         input_processor: PreProcessor,
-        algorithm: TextTilingEmbeddings,
+        pipeline: TextTilingPipeline,
     ):
         self.input_processor = input_processor
-        self.algorithm = algorithm
+        self.pipeline = pipeline
 
     @classmethod
     def default(
@@ -42,7 +42,7 @@ class TextTiling(Segmenter):
         if embedder is None:
             embedder = SentenceTransformerEmbedder.default()
 
-        algorithm = TextTilingEmbeddings(
+        pipeline = TextTilingPipeline(
             embedder=embedder,
             similarity=CosineSimilarity(),
             smoother=MovingAverageSmoother(),
@@ -52,9 +52,9 @@ class TextTiling(Segmenter):
 
         return cls(
             input_processor=input_processor,
-            algorithm=algorithm,
+            pipeline=pipeline,
         )
 
     def segment(self, input) -> SegmentationResult:
         sentences = self.input_processor.process(input)
-        return self.algorithm.segment(sentences)
+        return self.pipeline.segment(sentences)

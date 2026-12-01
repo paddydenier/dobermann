@@ -1,17 +1,17 @@
 Segmenters
 ==========
 
-TextTilingEmbeddings
+TextTilingPipeline
 --------------------
 
-.. autoclass:: dobermann.segmenters.texttiling.TextTilingEmbeddings
+.. autoclass:: dobermann.segmenters.texttiling.TextTilingPipeline
    :members:
    :inherited-members:
 
-GraphSegEmbeddings
+GraphSegPipeline
 ------------------
 
-.. autoclass:: dobermann.segmenters.graphseg.GraphSegEmbeddings
+.. autoclass:: dobermann.segmenters.graphseg.GraphSegPipeline
    :members:
    :inherited-members:
 

@@ -186,7 +186,7 @@ def test_segmenters_are_loaded_at_startup(fake_default_embedder, monkeypatch):
         segmenters = app.state.segmenters
         assert set(segmenters) == {"text_tiling", "graph_seg"}
         for segmenter in segmenters.values():
-            assert segmenter.algorithm.embedder is embedder
+            assert segmenter.pipeline.embedder is embedder
 
         response = startup_client.post("/segment?algorithm=graph_seg", json=TEXT)
         health = startup_client.get("/health")

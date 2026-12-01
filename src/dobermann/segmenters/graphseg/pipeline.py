@@ -12,7 +12,7 @@ from .similarity_matrix import SimilarityMatrix
 from .smoothing import LabelSmoother
 
 
-class GraphSegEmbeddings(Segmenter):
+class GraphSegPipeline(Segmenter):
     """
     Improved GraphSeg-style topic segmentation using sentence embeddings.
 

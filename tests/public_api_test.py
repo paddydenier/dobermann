@@ -28,7 +28,7 @@ TOP_LEVEL_API = {
 
 TEXTTILING_API = {
     "TextTiling",
-    "TextTilingEmbeddings",
+    "TextTilingPipeline",
     "Similarity",
     "CosineSimilarity",
     "SignalSmoother",
@@ -41,7 +41,7 @@ TEXTTILING_API = {
 
 GRAPHSEG_API = {
     "GraphSeg",
-    "GraphSegEmbeddings",
+    "GraphSegPipeline",
     "SimilarityMatrix",
     "CosineSimilarityMatrix",
     "GraphBuilder",
