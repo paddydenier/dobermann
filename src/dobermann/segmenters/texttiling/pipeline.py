@@ -1,7 +1,7 @@
 import logging
 import time
 
-from dobermann.embeddings import Embedder
+from dobermann.embedders import Embedder
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import BoundaryDetector

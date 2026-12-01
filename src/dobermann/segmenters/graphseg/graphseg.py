@@ -1,4 +1,4 @@
-from dobermann.embeddings import Embedder, SentenceTransformerEmbedder
+from dobermann.embedders import Embedder, SentenceTransformerEmbedder
 from dobermann.preprocessors import IdentityPreprocessor, Preprocessor
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
