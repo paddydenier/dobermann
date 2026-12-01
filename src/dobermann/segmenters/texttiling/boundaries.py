@@ -1,7 +1,12 @@
+from abc import ABC, abstractmethod
+
 import numpy as np
 from scipy.signal import find_peaks
 
-from .base import BoundaryDetector
+
+class BoundaryDetector(ABC):
+    @abstractmethod
+    def boundaries(self, signal: np.ndarray) -> list[int]: ...
 
 
 class AdaptiveValleyBoundaryDetector(BoundaryDetector):

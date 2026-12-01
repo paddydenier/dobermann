@@ -1,6 +1,6 @@
 from .boundaries import AdaptiveValleyBoundaryDetector, BoundaryDetector
 from .pipeline import TextTilingPipeline
-from .postprocessor import BoundaryPostProcessor, BoundaryToLengthProcessor
+from .postprocessing import BoundaryPostProcessor, BoundaryToLengthProcessor
 from .similarity import CosineSimilarity, Similarity
 from .smoothing import MovingAverageSmoother, SignalSmoother
 from .texttiling import TextTiling

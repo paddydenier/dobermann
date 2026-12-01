@@ -1,6 +1,11 @@
+from abc import ABC, abstractmethod
+
 import networkx as nx
 
-from .base import CommunityDetector
+
+class CommunityDetector(ABC):
+    @abstractmethod
+    def detect(self, graph: nx.Graph) -> list[list[int]]: ...
 
 
 class GreedyModularityCommunityDetector(CommunityDetector):

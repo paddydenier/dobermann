@@ -7,8 +7,8 @@ from dobermann.segmenters.base import SegmentationResult, Segmenter
 from .community import CommunityDetector
 from .graph import GraphBuilder
 from .labeling import Labeler
-from .postprocessor import LabelPostProcessor
-from .similarity_matrix import SimilarityMatrix
+from .postprocessing import LabelPostProcessor
+from .similarity import SimilarityMatrix
 from .smoothing import LabelSmoother
 
 

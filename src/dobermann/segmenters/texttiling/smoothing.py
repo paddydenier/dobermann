@@ -1,7 +1,12 @@
+from abc import ABC, abstractmethod
+
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from .base import SignalSmoother
+
+class SignalSmoother(ABC):
+    @abstractmethod
+    def smooth(self, signal: np.ndarray) -> np.ndarray: ...
 
 
 class MovingAverageSmoother(SignalSmoother):

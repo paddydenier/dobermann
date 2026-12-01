@@ -5,7 +5,7 @@ from dobermann.embeddings import Embedder
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import BoundaryDetector
-from .postprocessor import BoundaryPostProcessor
+from .postprocessing import BoundaryPostProcessor
 from .similarity import Similarity
 from .smoothing import SignalSmoother
 

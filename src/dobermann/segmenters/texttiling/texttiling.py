@@ -4,7 +4,7 @@ from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import AdaptiveValleyBoundaryDetector
 from .pipeline import TextTilingPipeline
-from .postprocessor import BoundaryToLengthProcessor
+from .postprocessing import BoundaryToLengthProcessor
 from .similarity import CosineSimilarity
 from .smoothing import MovingAverageSmoother
 

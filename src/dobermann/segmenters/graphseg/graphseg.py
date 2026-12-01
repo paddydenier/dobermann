@@ -6,8 +6,8 @@ from .community import GreedyModularityCommunityDetector
 from .graph import WeightedGraphBuilder
 from .labeling import CommunityLabeler
 from .pipeline import GraphSegPipeline
-from .postprocessor import LabelsToSegmentsPostProcessor
-from .similarity_matrix import CosineSimilarityMatrix
+from .postprocessing import LabelsToSegmentsPostProcessor
+from .similarity import CosineSimilarityMatrix
 from .smoothing import MajorityVoteSmoother
 
 
