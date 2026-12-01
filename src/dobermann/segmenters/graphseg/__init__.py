@@ -3,7 +3,7 @@ from .graph import GraphBuilder, WeightedGraphBuilder
 from .graphseg import GraphSeg
 from .labeling import CommunityLabeler, Labeler
 from .pipeline import GraphSegPipeline
-from .postprocessing import LabelPostProcessor, LabelsToSegmentsPostProcessor
+from .postprocessing import LabelPostProcessor, LabelsToLengthsPostProcessor
 from .similarity import CosineSimilarityMatrix, SimilarityMatrix
 from .smoothing import LabelSmoother, MajorityVoteSmoother
 
@@ -21,5 +21,5 @@ __all__ = [
     "LabelSmoother",
     "MajorityVoteSmoother",
     "LabelPostProcessor",
-    "LabelsToSegmentsPostProcessor",
+    "LabelsToLengthsPostProcessor",
 ]

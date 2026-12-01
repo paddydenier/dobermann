@@ -4,7 +4,7 @@ from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import AdaptiveValleyBoundaryDetector
 from .pipeline import TextTilingPipeline
-from .postprocessing import BoundaryToLengthProcessor
+from .postprocessing import BoundariesToLengthsPostProcessor
 from .similarity import CosineSimilarity
 from .smoothing import MovingAverageSmoother
 
@@ -46,8 +46,8 @@ class TextTiling(Segmenter):
             embedder=embedder,
             similarity=CosineSimilarity(),
             smoother=MovingAverageSmoother(),
-            boundary=AdaptiveValleyBoundaryDetector(),
-            postprocessor=BoundaryToLengthProcessor(),
+            boundary_detector=AdaptiveValleyBoundaryDetector(),
+            postprocessor=BoundariesToLengthsPostProcessor(),
         )
 
         return cls(

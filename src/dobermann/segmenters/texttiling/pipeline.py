@@ -27,7 +27,7 @@ class TextTilingPipeline(Segmenter):
         embedder: Embedder that turns sentences into vectors.
         similarity: Similarity between adjacent sentence embeddings.
         smoother: Smoother applied to the similarity signal.
-        boundary: Detector that finds boundaries in the smoothed signal.
+        boundary_detector: Detector that finds boundaries in the smoothed signal.
         postprocessor: Post-processor that turns boundaries into segment
             lengths.
     """
@@ -37,13 +37,13 @@ class TextTilingPipeline(Segmenter):
         embedder: Embedder,
         similarity: Similarity,
         smoother: SignalSmoother,
-        boundary: BoundaryDetector,
+        boundary_detector: BoundaryDetector,
         postprocessor: BoundaryPostProcessor,
     ):
         self.embedder = embedder
         self.similarity = similarity
         self.smoother = smoother
-        self.boundary = boundary
+        self.boundary_detector = boundary_detector
         self.postprocessor = postprocessor
         from transformers import logging as hf_logging
 
@@ -56,7 +56,7 @@ class TextTilingPipeline(Segmenter):
         embeddings = self.embedder.embed(sentences)
         similarities = self.similarity.compute(embeddings)
         smoothed = self.smoother.smooth(similarities)
-        boundaries = self.boundary.boundaries(smoothed)
+        boundaries = self.boundary_detector.boundaries(smoothed)
 
         segment_lengths = self.postprocessor.process(boundaries, len(sentences))
 

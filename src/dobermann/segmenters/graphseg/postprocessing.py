@@ -8,7 +8,7 @@ class LabelPostProcessor(ABC):
     def process(self, labels: list[int]) -> list[int]: ...
 
 
-class LabelsToSegmentsPostProcessor(LabelPostProcessor):
+class LabelsToLengthsPostProcessor(LabelPostProcessor):
     """Convert contiguous labels into segment lengths."""
 
     def process(self, labels: list[int]) -> list[int]:

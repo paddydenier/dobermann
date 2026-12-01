@@ -10,7 +10,7 @@ class BoundaryPostProcessor(ABC):
     ) -> list[int]: ...
 
 
-class BoundaryToLengthProcessor(BoundaryPostProcessor):
+class BoundariesToLengthsPostProcessor(BoundaryPostProcessor):
     def process(
         self,
         boundaries: list[int],

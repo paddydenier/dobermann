@@ -6,7 +6,7 @@ from .community import GreedyModularityCommunityDetector
 from .graph import WeightedGraphBuilder
 from .labeling import CommunityLabeler
 from .pipeline import GraphSegPipeline
-from .postprocessing import LabelsToSegmentsPostProcessor
+from .postprocessing import LabelsToLengthsPostProcessor
 from .similarity import CosineSimilarityMatrix
 from .smoothing import MajorityVoteSmoother
 
@@ -51,7 +51,7 @@ class GraphSeg(Segmenter):
             community_detector=GreedyModularityCommunityDetector(),
             labeler=CommunityLabeler(),
             smoother=MajorityVoteSmoother(),
-            postprocessor=LabelsToSegmentsPostProcessor(),
+            postprocessor=LabelsToLengthsPostProcessor(),
         )
 
         return cls(

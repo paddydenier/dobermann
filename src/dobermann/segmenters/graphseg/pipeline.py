@@ -43,7 +43,7 @@ class GraphSegPipeline(Segmenter):
         self.embedder = embedder
         self.similarity = similarity
         self.graph = graph
-        self.community = community_detector
+        self.community_detector = community_detector
         self.labeler = labeler
         self.smoother = smoother
         self.postprocessor = postprocessor
@@ -54,7 +54,7 @@ class GraphSegPipeline(Segmenter):
         embeddings = self.embedder.embed(sentences)
         sim_matrix = self.similarity.compute(embeddings)
         graph = self.graph.build(sim_matrix)
-        communities = self.community.detect(graph)
+        communities = self.community_detector.detect(graph)
         labels = self.labeler.label(communities=communities, n_sentences=len(sentences))
         smoothed_labels = self.smoother.smooth(labels, window=2)
 
