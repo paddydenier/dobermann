@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 
 from api.config import Settings
-from api.models import (
+from api.schemas import (
     AlgorithmsResponse,
     ErrorResponse,
     HealthResponse,

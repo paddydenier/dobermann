@@ -1,7 +1,7 @@
-from .base import PreProcessor
+from .base import Preprocessor
 
 
-class IdentityPreProcessor(PreProcessor):
+class IdentityPreprocessor(Preprocessor):
     def process(self, sentences: list[str]) -> list[str]:
         if not isinstance(sentences, list):
             raise TypeError("sentences must be a list of str")
@@ -10,9 +10,6 @@ class IdentityPreProcessor(PreProcessor):
             raise TypeError("all elements in sentences must be str")
 
         if not sentences:
-            raise ValueError("sentences must be nonempty")
-
-        if len(sentences) == 0:
             raise ValueError("sentences must be nonempty")
 
         return sentences

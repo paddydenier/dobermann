@@ -1,21 +1,19 @@
 import pytest
 
-from benchmark.loader import DataHandler
-from benchmark.types import DataSet
+from benchmark.data import Dataset
+from benchmark.loader import load_samples
 
 
-@pytest.mark.parametrize("dataset", list(DataSet))
+@pytest.mark.parametrize("dataset", list(Dataset))
 def test_dataset_samples_does_not_crash(dataset):
-    DataHandler.samples(dataset)
+    load_samples(dataset)
 
 
 # FIX: ABSTRACTS Dataset incorrect lengths!
 
-# @pytest.mark.parametrize("dataset", list(DataSet))
+# @pytest.mark.parametrize("dataset", list(Dataset))
 # def test_dataset_validity(dataset):
-#     handler = DataHandler(dataset)
-#
-#     for sample in handler.samples:
+#     for sample in load_samples(dataset):
 #         # --- basic structure ---
 #         assert isinstance(sample.sentences, list)
 #         assert isinstance(sample.segment_lengths, list)

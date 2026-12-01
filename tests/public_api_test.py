@@ -5,7 +5,7 @@ from types import ModuleType
 import pytest
 
 import dobermann
-from dobermann import IdentityPreProcessor, PreProcessor, Segmenter
+from dobermann import IdentityPreprocessor, Preprocessor, Segmenter
 from dobermann.segmenters import graphseg, texttiling
 
 HEAVY_MODULES = ("torch", "sentence_transformers", "transformers")
@@ -22,13 +22,13 @@ TOP_LEVEL_API = {
     "EvaluationResult",
     "Embedder",
     "SentenceTransformerEmbedder",
-    "PreProcessor",
-    "IdentityPreProcessor",
+    "Preprocessor",
+    "IdentityPreprocessor",
 }
 
 TEXTTILING_API = {
     "TextTiling",
-    "TextTilingEmbeddings",
+    "TextTilingPipeline",
     "Similarity",
     "CosineSimilarity",
     "SignalSmoother",
@@ -36,12 +36,12 @@ TEXTTILING_API = {
     "BoundaryDetector",
     "AdaptiveValleyBoundaryDetector",
     "BoundaryPostProcessor",
-    "BoundaryToLengthProcessor",
+    "BoundariesToLengthsPostProcessor",
 }
 
 GRAPHSEG_API = {
     "GraphSeg",
-    "GraphSegEmbeddings",
+    "GraphSegPipeline",
     "SimilarityMatrix",
     "CosineSimilarityMatrix",
     "GraphBuilder",
@@ -53,7 +53,7 @@ GRAPHSEG_API = {
     "LabelSmoother",
     "MajorityVoteSmoother",
     "LabelPostProcessor",
-    "LabelsToSegmentsPostProcessor",
+    "LabelsToLengthsPostProcessor",
 }
 
 # The facades are exported by `dobermann`; their algorithm package lists them
@@ -123,13 +123,13 @@ def test_public_classes_are_listed_in_all(module: ModuleType):
         (texttiling, "Similarity", "CosineSimilarity"),
         (texttiling, "SignalSmoother", "MovingAverageSmoother"),
         (texttiling, "BoundaryDetector", "AdaptiveValleyBoundaryDetector"),
-        (texttiling, "BoundaryPostProcessor", "BoundaryToLengthProcessor"),
+        (texttiling, "BoundaryPostProcessor", "BoundariesToLengthsPostProcessor"),
         (graphseg, "SimilarityMatrix", "CosineSimilarityMatrix"),
         (graphseg, "GraphBuilder", "WeightedGraphBuilder"),
         (graphseg, "CommunityDetector", "GreedyModularityCommunityDetector"),
         (graphseg, "Labeler", "CommunityLabeler"),
         (graphseg, "LabelSmoother", "MajorityVoteSmoother"),
-        (graphseg, "LabelPostProcessor", "LabelsToSegmentsPostProcessor"),
+        (graphseg, "LabelPostProcessor", "LabelsToLengthsPostProcessor"),
     ],
     ids=lambda x: getattr(x, "__name__", x).rsplit(".", 1)[-1],
 )
@@ -140,7 +140,7 @@ def test_stage_implementations_subclass_their_base(
 
 
 def test_core_bases_are_exported():
-    assert issubclass(IdentityPreProcessor, PreProcessor)
+    assert issubclass(IdentityPreprocessor, Preprocessor)
     assert issubclass(dobermann.GraphSeg, Segmenter)
     assert issubclass(dobermann.TextTiling, Segmenter)
     assert dobermann.TextTiling is texttiling.TextTiling

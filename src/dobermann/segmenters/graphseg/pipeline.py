@@ -1,18 +1,18 @@
 import logging
 import time
 
-from dobermann.embeddings import Embedder
+from dobermann.embedders import Embedder
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .community import CommunityDetector
 from .graph import GraphBuilder
 from .labeling import Labeler
-from .postprocessor import LabelPostProcessor
-from .similarity_matrix import SimilarityMatrix
+from .postprocessing import LabelPostProcessor
+from .similarity import SimilarityMatrix
 from .smoothing import LabelSmoother
 
 
-class GraphSegEmbeddings(Segmenter):
+class GraphSegPipeline(Segmenter):
     """
     Improved GraphSeg-style topic segmentation using sentence embeddings.
 
@@ -43,7 +43,7 @@ class GraphSegEmbeddings(Segmenter):
         self.embedder = embedder
         self.similarity = similarity
         self.graph = graph
-        self.community = community_detector
+        self.community_detector = community_detector
         self.labeler = labeler
         self.smoother = smoother
         self.postprocessor = postprocessor
@@ -54,7 +54,7 @@ class GraphSegEmbeddings(Segmenter):
         embeddings = self.embedder.embed(sentences)
         sim_matrix = self.similarity.compute(embeddings)
         graph = self.graph.build(sim_matrix)
-        communities = self.community.detect(graph)
+        communities = self.community_detector.detect(graph)
         labels = self.labeler.label(communities=communities, n_sentences=len(sentences))
         smoothed_labels = self.smoother.smooth(labels, window=2)
 

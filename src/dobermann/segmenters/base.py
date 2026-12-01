@@ -23,7 +23,6 @@ class SegmentationResult:
     segment_lengths: list[int]
     sentences: list[str]
     runtime: float
-    # method: str
     metadata: dict = field(default_factory=dict)
 
     def iter_spans(self):
@@ -44,11 +43,11 @@ class Segmenter(ABC, Generic[T]):
 
     @abstractmethod
     def segment(self, input: T) -> SegmentationResult:
-        """Segment sentences into topical regions.
+        """Segment the input into topical regions.
 
         Args:
-            sentences:
-                Ordered sentence sequence.
+            input:
+                Input to segment, e.g. an ordered sentence sequence.
 
         Returns:
             Segmentation result containing:

@@ -1,13 +1,13 @@
 from .boundaries import AdaptiveValleyBoundaryDetector, BoundaryDetector
-from .postprocessor import BoundaryPostProcessor, BoundaryToLengthProcessor
+from .pipeline import TextTilingPipeline
+from .postprocessing import BoundariesToLengthsPostProcessor, BoundaryPostProcessor
 from .similarity import CosineSimilarity, Similarity
 from .smoothing import MovingAverageSmoother, SignalSmoother
 from .texttiling import TextTiling
-from .texttiling_embeddings import TextTilingEmbeddings
 
 __all__ = [
     "TextTiling",
-    "TextTilingEmbeddings",
+    "TextTilingPipeline",
     "Similarity",
     "CosineSimilarity",
     "SignalSmoother",
@@ -15,5 +15,5 @@ __all__ = [
     "BoundaryDetector",
     "AdaptiveValleyBoundaryDetector",
     "BoundaryPostProcessor",
-    "BoundaryToLengthProcessor",
+    "BoundariesToLengthsPostProcessor",
 ]

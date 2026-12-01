@@ -1,7 +1,14 @@
-from .base import LabelPostProcessor
+from abc import ABC, abstractmethod
 
 
-class LabelsToSegmentsPostProcessor(LabelPostProcessor):
+class LabelPostProcessor(ABC):
+    """Abstract interface for postprocessing segmentation results."""
+
+    @abstractmethod
+    def process(self, labels: list[int]) -> list[int]: ...
+
+
+class LabelsToLengthsPostProcessor(LabelPostProcessor):
     """Convert contiguous labels into segment lengths."""
 
     def process(self, labels: list[int]) -> list[int]:

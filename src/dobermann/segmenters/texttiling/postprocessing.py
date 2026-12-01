@@ -1,7 +1,16 @@
-from .base import BoundaryPostProcessor
+from abc import ABC, abstractmethod
 
 
-class BoundaryToLengthProcessor(BoundaryPostProcessor):
+class BoundaryPostProcessor(ABC):
+    @abstractmethod
+    def process(
+        self,
+        boundaries: list[int],
+        n_sentences: int,
+    ) -> list[int]: ...
+
+
+class BoundariesToLengthsPostProcessor(BoundaryPostProcessor):
     def process(
         self,
         boundaries: list[int],

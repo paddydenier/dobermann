@@ -1,4 +1,4 @@
-from .base import PreProcessor
-from .identity import IdentityPreProcessor
+from .base import Preprocessor
+from .identity import IdentityPreprocessor
 
-__all__ = ["PreProcessor", "IdentityPreProcessor"]
+__all__ = ["Preprocessor", "IdentityPreprocessor"]

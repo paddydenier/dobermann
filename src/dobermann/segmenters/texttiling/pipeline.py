@@ -1,16 +1,16 @@
 import logging
 import time
 
-from dobermann.embeddings import Embedder
+from dobermann.embedders import Embedder
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .boundaries import BoundaryDetector
-from .postprocessor import BoundaryPostProcessor
+from .postprocessing import BoundaryPostProcessor
 from .similarity import Similarity
 from .smoothing import SignalSmoother
 
 
-class TextTilingEmbeddings(Segmenter):
+class TextTilingPipeline(Segmenter):
     """Embedding-based TextTiling segmentation.
 
     This segmenter replaces lexical similarity with sentence
@@ -24,8 +24,12 @@ class TextTilingEmbeddings(Segmenter):
         5. Convert boundaries into segment lengths
 
     Args:
-        model:
-            SentenceTransformer model name.
+        embedder: Embedder that turns sentences into vectors.
+        similarity: Similarity between adjacent sentence embeddings.
+        smoother: Smoother applied to the similarity signal.
+        boundary_detector: Detector that finds boundaries in the smoothed signal.
+        postprocessor: Post-processor that turns boundaries into segment
+            lengths.
     """
 
     def __init__(
@@ -33,13 +37,13 @@ class TextTilingEmbeddings(Segmenter):
         embedder: Embedder,
         similarity: Similarity,
         smoother: SignalSmoother,
-        boundary: BoundaryDetector,
+        boundary_detector: BoundaryDetector,
         postprocessor: BoundaryPostProcessor,
     ):
         self.embedder = embedder
         self.similarity = similarity
         self.smoother = smoother
-        self.boundary = boundary
+        self.boundary_detector = boundary_detector
         self.postprocessor = postprocessor
         from transformers import logging as hf_logging
 
@@ -52,7 +56,7 @@ class TextTilingEmbeddings(Segmenter):
         embeddings = self.embedder.embed(sentences)
         similarities = self.similarity.compute(embeddings)
         smoothed = self.smoother.smooth(similarities)
-        boundaries = self.boundary.boundaries(smoothed)
+        boundaries = self.boundary_detector.boundaries(smoothed)
 
         segment_lengths = self.postprocessor.process(boundaries, len(sentences))
 

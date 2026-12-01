@@ -1,8 +1,8 @@
 import pytest
 
-from benchmark.loader import DataHandler
+from benchmark.data import Dataset
+from benchmark.loader import load_samples
 from benchmark.runner import DocumentResult, average, run
-from benchmark.types import DataSet
 from dobermann import SegmentationResult
 
 
@@ -25,8 +25,8 @@ class DropsSentence:
 
 
 def test_run_returns_one_result_per_document():
-    results = run({"single": SingleSegment()}, [DataSet.CHOI], limit=2)
-    samples = DataHandler.samples(DataSet.CHOI)[:2]
+    results = run({"single": SingleSegment()}, [Dataset.CHOI], limit=2)
+    samples = load_samples(Dataset.CHOI)[:2]
 
     documents = results["single"]["CHOI"]
     assert [d.index for d in documents] == [0, 1]
@@ -38,7 +38,7 @@ def test_run_returns_one_result_per_document():
 
 def test_run_names_the_failing_document():
     with pytest.raises(ValueError, match="drops on CHOI document 0"):
-        run({"drops": DropsSentence()}, [DataSet.CHOI], limit=1)
+        run({"drops": DropsSentence()}, [Dataset.CHOI], limit=1)
 
 
 def test_average():

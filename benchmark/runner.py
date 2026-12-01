@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from dobermann import EvaluationResult, SegmentationEvaluator, Segmenter
 
-from .loader import DataHandler
-from .types import DataSet
+from .data import Dataset
+from .loader import load_samples
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,7 +31,7 @@ Results = dict[str, dict[str, list[DocumentResult]]]
 
 def run(
     segmenters: Mapping[str, Segmenter],
-    datasets: Iterable[DataSet],
+    datasets: Iterable[Dataset],
     limit: int | None = None,
     evaluator: SegmentationEvaluator | None = None,
 ) -> Results:
@@ -47,9 +47,7 @@ def run(
         Results: Document results keyed by segmenter name, then dataset name.
     """
     evaluator = evaluator or SegmentationEvaluator()
-    samples = {
-        dataset.name: DataHandler.samples(dataset)[:limit] for dataset in datasets
-    }
+    samples = {dataset.name: load_samples(dataset)[:limit] for dataset in datasets}
 
     results: Results = {}
 

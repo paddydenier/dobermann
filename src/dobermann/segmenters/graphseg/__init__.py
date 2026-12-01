@@ -1,15 +1,15 @@
 from .community import CommunityDetector, GreedyModularityCommunityDetector
 from .graph import GraphBuilder, WeightedGraphBuilder
 from .graphseg import GraphSeg
-from .graphseg_embeddings import GraphSegEmbeddings
 from .labeling import CommunityLabeler, Labeler
-from .postprocessor import LabelPostProcessor, LabelsToSegmentsPostProcessor
-from .similarity_matrix import CosineSimilarityMatrix, SimilarityMatrix
+from .pipeline import GraphSegPipeline
+from .postprocessing import LabelPostProcessor, LabelsToLengthsPostProcessor
+from .similarity import CosineSimilarityMatrix, SimilarityMatrix
 from .smoothing import LabelSmoother, MajorityVoteSmoother
 
 __all__ = [
     "GraphSeg",
-    "GraphSegEmbeddings",
+    "GraphSegPipeline",
     "SimilarityMatrix",
     "CosineSimilarityMatrix",
     "GraphBuilder",
@@ -21,5 +21,5 @@ __all__ = [
     "LabelSmoother",
     "MajorityVoteSmoother",
     "LabelPostProcessor",
-    "LabelsToSegmentsPostProcessor",
+    "LabelsToLengthsPostProcessor",
 ]

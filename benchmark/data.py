@@ -15,7 +15,7 @@ class Sample:
     segment_lengths: list[int]
 
 
-class DataSet(Enum):
+class Dataset(Enum):
     """Built-in benchmark datasets for text segmentation experiments."""
 
     WIKI_1024 = "ds_Wiki-1024.json"

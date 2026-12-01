@@ -1,13 +1,13 @@
-from dobermann.embeddings import Embedder, SentenceTransformerEmbedder
-from dobermann.preprocessors import IdentityPreProcessor, PreProcessor
+from dobermann.embedders import Embedder, SentenceTransformerEmbedder
+from dobermann.preprocessors import IdentityPreprocessor, Preprocessor
 from dobermann.segmenters.base import SegmentationResult, Segmenter
 
 from .community import GreedyModularityCommunityDetector
 from .graph import WeightedGraphBuilder
-from .graphseg_embeddings import GraphSegEmbeddings
 from .labeling import CommunityLabeler
-from .postprocessor import LabelsToSegmentsPostProcessor
-from .similarity_matrix import CosineSimilarityMatrix
+from .pipeline import GraphSegPipeline
+from .postprocessing import LabelsToLengthsPostProcessor
+from .similarity import CosineSimilarityMatrix
 from .smoothing import MajorityVoteSmoother
 
 
@@ -16,49 +16,49 @@ class GraphSeg(Segmenter):
 
     def __init__(
         self,
-        input_processor: PreProcessor,
-        algorithm: GraphSegEmbeddings,
+        preprocessor: Preprocessor,
+        pipeline: GraphSegPipeline,
     ):
-        self.input_processor = input_processor
-        self.algorithm = algorithm
+        self.preprocessor = preprocessor
+        self.pipeline = pipeline
 
     @classmethod
     def default(
         cls,
-        input_processor: PreProcessor | None = None,
+        preprocessor: Preprocessor | None = None,
         *,
         embedder: Embedder | None = None,
     ) -> "GraphSeg":
         """Create GraphSeg with the default pipeline.
 
         Args:
-            input_processor: Preprocessor applied to the input before
-                segmentation. Defaults to `IdentityPreProcessor`.
+            preprocessor: Preprocessor applied to the input before
+                segmentation. Defaults to `IdentityPreprocessor`.
             embedder: Embedder that turns sentences into vectors. Defaults to
                 a new `SentenceTransformerEmbedder.default()`, which loads its
                 own model. Passing the same embedder to several segmenters
                 shares one model between them.
         """
-        if input_processor is None:
-            input_processor = IdentityPreProcessor()
+        if preprocessor is None:
+            preprocessor = IdentityPreprocessor()
         if embedder is None:
             embedder = SentenceTransformerEmbedder.default()
 
-        algorithm = GraphSegEmbeddings(
+        pipeline = GraphSegPipeline(
             embedder=embedder,
             similarity=CosineSimilarityMatrix(),
             graph=WeightedGraphBuilder(),
             community_detector=GreedyModularityCommunityDetector(),
             labeler=CommunityLabeler(),
             smoother=MajorityVoteSmoother(),
-            postprocessor=LabelsToSegmentsPostProcessor(),
+            postprocessor=LabelsToLengthsPostProcessor(),
         )
 
         return cls(
-            input_processor=input_processor,
-            algorithm=algorithm,
+            preprocessor=preprocessor,
+            pipeline=pipeline,
         )
 
     def segment(self, input) -> SegmentationResult:
-        sentences = self.input_processor.process(input)
-        return self.algorithm.segment(sentences)
+        sentences = self.preprocessor.process(input)
+        return self.pipeline.segment(sentences)

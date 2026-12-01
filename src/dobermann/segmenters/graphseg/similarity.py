@@ -1,7 +1,12 @@
+from abc import ABC, abstractmethod
+
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
-from .base import SimilarityMatrix
+
+class SimilarityMatrix(ABC):
+    @abstractmethod
+    def compute(self, embeddings: np.ndarray) -> np.ndarray: ...
 
 
 class CosineSimilarityMatrix(SimilarityMatrix):

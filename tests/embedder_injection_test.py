@@ -11,7 +11,7 @@ from api.main import build_segmenters
 from dobermann import (
     Embedder,
     GraphSeg,
-    IdentityPreProcessor,
+    IdentityPreprocessor,
     SentenceTransformerEmbedder,
     TextTiling,
 )
@@ -61,36 +61,36 @@ def test_default_uses_injected_embedder(facade):
     embedder = FakeEmbedder()
     segmenter = facade.default(embedder=embedder)
 
-    assert segmenter.algorithm.embedder is embedder
+    assert segmenter.pipeline.embedder is embedder
     result = segmenter.segment(SENTENCES)
     assert sum(result.segment_lengths) == len(SENTENCES)
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_accepts_input_processor_and_embedder(facade):
+def test_default_accepts_preprocessor_and_embedder(facade):
     embedder = FakeEmbedder()
-    input_processor = IdentityPreProcessor()
-    segmenter = facade.default(input_processor, embedder=embedder)
+    preprocessor = IdentityPreprocessor()
+    segmenter = facade.default(preprocessor, embedder=embedder)
 
-    assert segmenter.input_processor is input_processor
-    assert segmenter.algorithm.embedder is embedder
+    assert segmenter.preprocessor is preprocessor
+    assert segmenter.pipeline.embedder is embedder
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_accepts_input_processor_by_keyword(facade):
-    input_processor = IdentityPreProcessor()
-    segmenter = facade.default(input_processor=input_processor, embedder=FakeEmbedder())
+def test_default_accepts_preprocessor_by_keyword(facade):
+    preprocessor = IdentityPreprocessor()
+    segmenter = facade.default(preprocessor=preprocessor, embedder=FakeEmbedder())
 
-    assert segmenter.input_processor is input_processor
+    assert segmenter.preprocessor is preprocessor
     result = segmenter.segment(SENTENCES)
     assert sum(result.segment_lengths) == len(SENTENCES)
 
 
 @pytest.mark.parametrize("facade", FACADES, ids=FACADE_IDS)
-def test_default_input_processor_is_identity(facade):
+def test_default_preprocessor_is_identity(facade):
     segmenter = facade.default(embedder=FakeEmbedder())
 
-    assert isinstance(segmenter.input_processor, IdentityPreProcessor)
+    assert isinstance(segmenter.preprocessor, IdentityPreprocessor)
 
 
 def test_segmenters_share_one_embedder():
@@ -98,7 +98,7 @@ def test_segmenters_share_one_embedder():
     text_tiling = TextTiling.default(embedder=embedder)
     graph_seg = GraphSeg.default(embedder=embedder)
 
-    assert text_tiling.algorithm.embedder is graph_seg.algorithm.embedder
+    assert text_tiling.pipeline.embedder is graph_seg.pipeline.embedder
     for segmenter in (text_tiling, graph_seg):
         result = segmenter.segment(SENTENCES)
         assert sum(result.segment_lengths) == len(SENTENCES)
@@ -166,14 +166,14 @@ def test_default_without_embedder_builds_its_own(fake_model, facade):
     first = facade.default()
     second = facade.default()
 
-    assert isinstance(first.algorithm.embedder, SentenceTransformerEmbedder)
-    assert first.algorithm.embedder is not second.algorithm.embedder
-    assert first.algorithm.embedder._model is not second.algorithm.embedder._model
+    assert isinstance(first.pipeline.embedder, SentenceTransformerEmbedder)
+    assert first.pipeline.embedder is not second.pipeline.embedder
+    assert first.pipeline.embedder._model is not second.pipeline.embedder._model
 
 
 def test_api_segmenters_share_one_embedder():
     embedder = FakeEmbedder()
     segmenters = build_segmenters(embedder)
 
-    assert segmenters["text_tiling"].algorithm.embedder is embedder
-    assert segmenters["graph_seg"].algorithm.embedder is embedder
+    assert segmenters["text_tiling"].pipeline.embedder is embedder
+    assert segmenters["graph_seg"].pipeline.embedder is embedder
