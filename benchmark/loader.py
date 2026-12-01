@@ -1,27 +1,25 @@
 import json
 from pathlib import Path
 
-from .types import DataSet, Sample
+from .data import Dataset, Sample
 
 
-class DataHandler:
-    @staticmethod
-    def samples(data_set: DataSet) -> list[Sample]:
-        """Load and parse built-in datasets.
+def load_samples(dataset: Dataset) -> list[Sample]:
+    """Load and parse a built-in dataset.
 
-        Args:
-            data_set: Dataset identifier used to locate JSON file.
+    Args:
+        dataset: Dataset identifier used to locate JSON file.
 
-        Returns:
-            list[Sample]: List of parsed samples from dataset.
-        """
-        base_path = Path(__file__).parent / "datasets"
-        file_path = base_path / data_set.value
+    Returns:
+        list[Sample]: List of parsed samples from dataset.
+    """
+    base_path = Path(__file__).parent / "datasets"
+    file_path = base_path / dataset.value
 
-        with open(file_path, "r", encoding="utf-8") as f:
-            raw_samples = json.load(f)
+    with open(file_path, "r", encoding="utf-8") as f:
+        raw_samples = json.load(f)
 
-        return [
-            Sample(sentences=s["text"], segment_lengths=s["segment_length"])
-            for s in raw_samples
-        ]
+    return [
+        Sample(sentences=s["text"], segment_lengths=s["segment_length"])
+        for s in raw_samples
+    ]

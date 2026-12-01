@@ -9,16 +9,16 @@ import argparse
 import sys
 
 from . import snapshot
+from .data import Dataset
 from .runner import Results, average, run
 from .segmenters import SEGMENTERS
-from .types import DataSet
 
 QUICK_LIMIT = 3
 """Documents per dataset used unless ``--full`` is given."""
 
 # ABSTRACTS is excluded until its reference segment lengths are fixed: in
 # every document they sum to more than the number of sentences.
-DATASETS = [dataset for dataset in DataSet if dataset is not DataSet.ABSTRACTS]
+DATASETS = [dataset for dataset in Dataset if dataset is not Dataset.ABSTRACTS]
 
 
 def main(argv: list[str] | None = None) -> int:
