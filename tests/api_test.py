@@ -69,10 +69,22 @@ def fake_default_embedder(monkeypatch):
 
 
 @pytest.fixture
-def real_client():
-    """A client that runs the lifespan, so the real model is loaded."""
+def real_client(embedder, monkeypatch):
+    """A client that runs the lifespan around the shared real embedder."""
+    monkeypatch.setattr(
+        SentenceTransformerEmbedder,
+        "default",
+        staticmethod(lambda device=None: embedder),
+    )
     with TestClient(app) as real_client:
         yield real_client
+
+
+@pytest.fixture
+def real_startup_client():
+    """A client that runs the lifespan unchanged, so it loads a real model."""
+    with TestClient(app) as real_startup_client:
+        yield real_startup_client
 
 
 @pytest.fixture
@@ -243,8 +255,8 @@ def test_segment_with_default_segmenters(real_client, algorithm):
     assert " ".join(segments) == " ".join(SENTENCES)
 
 
-def test_health_with_default_embedder(real_client):
-    response = real_client.get("/health")
+def test_health_with_default_embedder(real_startup_client):
+    response = real_startup_client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {

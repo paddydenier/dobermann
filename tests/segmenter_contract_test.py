@@ -1,16 +1,12 @@
 import pytest
 
-from dobermann import GraphSeg, TextTiling
-
 
 @pytest.fixture(
-    params=[
-        TextTiling.default(),
-        GraphSeg.default(),
-    ]
+    params=["text_tiling", "graph_seg"],
+    ids=["segmenter0", "segmenter1"],
 )
 def segmenter(request):
-    return request.param
+    return request.getfixturevalue(request.param)
 
 
 def test_segment_lengths_cover_all_sentences(segmenter):

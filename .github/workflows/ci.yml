@@ -1,25 +1,37 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  lint-and-format:
+  checks:
     name: python
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
-
-      - name: "Set up Python"
-        uses: actions/setup-python@v6
-        with:
-          python-version-file: "pyproject.toml"
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          # keep the cache small: downloaded wheels (torch) are not cached
+          prune-cache: true
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --locked --dev --group docs
+
+      - name: Cache Hugging Face models
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: huggingface-${{ runner.os }}-all-MiniLM-L6-v2
 
       - name: Check dependencies with deptry
         run: make deps-check
@@ -30,27 +42,34 @@ jobs:
       - name: Format with Ruff
         run: make format-check
 
-        #TODO: separate workflow?
+      - name: Build docs
+        run: make docs SPHINXOPTS=-W
+
       - name: Test with pytest
         run: make test
 
   test-windows:
     name: python (windows)
+    if: github.event_name == 'pull_request'
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v6
-
-      - name: "Set up Python"
-        uses: actions/setup-python@v6
-        with:
-          python-version-file: "pyproject.toml"
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          # keep the cache small: downloaded wheels (torch) are not cached
+          prune-cache: true
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --locked --dev
+
+      - name: Cache Hugging Face models
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: huggingface-${{ runner.os }}-all-MiniLM-L6-v2
 
       - name: Test with pytest
         run: uv run pytest

@@ -6,7 +6,7 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
 
     permissions:
@@ -14,16 +14,54 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          # keep the cache small: downloaded wheels (torch) are not cached
+          prune-cache: true
+
+      - name: Check the tag matches the version
+        run: |
+          VERSION="$(uv version --short)"
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the package version $VERSION (expected v$VERSION)"
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches the package version $VERSION"
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Cache Hugging Face models
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: huggingface-${{ runner.os }}-all-MiniLM-L6-v2
+
+      - name: Test with pytest
+        run: uv run pytest
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
 
       - name: Build package
         run: uv build
 
       - name: Upload distributions
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -40,10 +78,10 @@ jobs:
 
     steps:
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.1
 
       - name: Download distributions
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
