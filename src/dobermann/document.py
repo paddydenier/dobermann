@@ -3,7 +3,10 @@
 import re
 from dataclasses import dataclass
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])(?:[\"']+)?\s+(?=[A-Z0-9])")
+# A sentence ends at ".", "!" or "?", optionally followed by closing quotes.
+# The text is cut at the whitespace (the "gap") after it, so the quotes stay
+# with their sentence.
+_SENTENCE_END = re.compile(r"[.!?][\"']*(?P<gap>\s+)(?=[A-Z0-9])")
 
 
 @dataclass
@@ -30,10 +33,11 @@ class Document:
     def from_text(cls, text: str) -> "Document":
         """Create a document by splitting a text into sentences.
 
-        The split is rule-based: a sentence ends at ``.``, ``!`` or ``?``
-        followed by whitespace and an uppercase letter or a digit. Each
-        sentence is stripped of surrounding whitespace, and empty sentences
-        are dropped.
+        The split is rule-based: a sentence ends at ``.``, ``!`` or ``?``,
+        optionally followed by closing quotes (``"`` or ``'``), then
+        whitespace and an uppercase letter or a digit. Closing quotes stay
+        with their sentence. Each sentence is stripped of surrounding
+        whitespace, and empty sentences are dropped.
 
         Args:
             text: The text to split.
@@ -52,6 +56,11 @@ def _split_sentences(text: str) -> list[str]:
     if not text:
         return []
 
-    return [
-        sentence.strip() for sentence in _SENTENCE_END.split(text) if sentence.strip()
-    ]
+    sentences = []
+    start = 0
+    for match in _SENTENCE_END.finditer(text):
+        sentences.append(text[start : match.start("gap")])
+        start = match.end("gap")
+    sentences.append(text[start:])
+
+    return [sentence.strip() for sentence in sentences if sentence.strip()]
