@@ -6,10 +6,13 @@
 dobermann documentation
 =======================
 
-.. toctree::
-   :maxdepth: 2
-   :caption: Core API:
+.. The reference pages are generated at build time from the `__all__` of
+   each public namespace (with the templates in `_templates/autosummary`).
 
-   api/segmenters
-   api/evaluators
+.. autosummary::
+   :toctree: api
+   :caption: API reference
 
+   dobermann
+   dobermann.segmenters.texttiling
+   dobermann.segmenters.graphseg

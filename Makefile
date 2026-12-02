@@ -2,7 +2,7 @@ PYTHON := uv run
 SRC := .
 PORT ?= 8000
 
-.PHONY: lint lint-check format format-check deps-check test docs docs-readme docs-clean docs-api docs-api-clean backend benchmark benchmark-save benchmark-check release
+.PHONY: lint lint-check format format-check deps-check test docs docs-readme docs-clean backend benchmark benchmark-save benchmark-check release
 
 lint:
 	$(PYTHON) ruff check --fix $(SRC)
@@ -30,11 +30,6 @@ docs:
 
 docs-clean:
 	$(MAKE) -C docs clean
-
-docs-api:
-	$(PYTHON) sphinx-apidoc -o docs/source/api src/dobermann
-
-docs-api-clean:
 	rm -rf docs/source/api
 
 backend:

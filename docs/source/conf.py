@@ -19,21 +19,21 @@ release = "0.1.0"
 
 sys.path.insert(0, os.path.abspath("../../src"))
 
+import dobermann  # noqa: E402
+
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
 ]
 
-autodoc_mock_imports = [
-    "sentence_transformers",
-    "transformers",
-    "numpy",
-    "scipy",
-    "sklearn",
-    "spacy",
-    "nltk",
-]
+# Generate the API reference (docs/source/api, git-ignored) at build time,
+# with one page per name in the `__all__` of each public namespace.
+autosummary_generate = True
+autosummary_ignore_module_all = False
+# classes `dobermann` re-exports get their page under `dobermann` only
+autosummary_context = {"top_level_api": dobermann.__all__}
 
 templates_path = ["_templates"]
 exclude_patterns = []
