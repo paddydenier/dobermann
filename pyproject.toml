@@ -55,12 +55,35 @@ pythonpath = ["."]
 preview = true
 explicit-preview-rules = true
 # ruff defaults, plus enforcing explicit file encodings (preview rule),
-# sorted imports and the public import boundaries
-select = ["E4", "E7", "E9", "F", "PLW1514", "I", "TID251", "TID252"]
+# sorted imports, the public import boundaries and docstrings (the DOC
+# rules are preview rules)
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "PLW1514",
+    "I",
+    "TID251",
+    "TID252",
+    "D",
+    "DOC102",
+    "DOC201",
+    "DOC501",
+    "DOC502",
+]
+# magic methods and __init__ need no docstring: the class docstring
+# documents the constructor parameters
+ignore = ["D105", "D107"]
 
 [tool.ruff.lint.per-file-ignores]
 # TID251 also resolves relative imports, so the package itself is exempt
 "src/**" = ["TID251"]
+# docstrings are enforced for the package only
+"!src/**" = ["D", "DOC"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
