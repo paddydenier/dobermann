@@ -1,11 +1,9 @@
 import pytest
 
-from dobermann import TextTiling
-
 
 @pytest.fixture
-def segmenter():
-    return TextTiling.default()
+def segmenter(text_tiling):
+    return text_tiling
 
 
 @pytest.fixture

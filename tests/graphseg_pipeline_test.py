@@ -1,12 +1,10 @@
 import numpy as np
 import pytest
 
-from dobermann import GraphSeg
-
 
 @pytest.fixture
-def segmenter():
-    return GraphSeg.default()
+def segmenter(graph_seg):
+    return graph_seg
 
 
 @pytest.fixture
