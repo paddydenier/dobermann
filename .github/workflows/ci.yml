@@ -1,9 +1,17 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  lint-and-format:
+  checks:
     name: python
     runs-on: ubuntu-latest
 
@@ -30,12 +38,12 @@ jobs:
       - name: Format with Ruff
         run: make format-check
 
-        #TODO: separate workflow?
       - name: Test with pytest
         run: make test
 
   test-windows:
     name: python (windows)
+    if: github.event_name == 'pull_request'
     runs-on: windows-latest
 
     steps:
