@@ -1,3 +1,5 @@
+"""The TextTiling pipeline that wires the TextTiling stages together."""
+
 import logging
 import time
 
@@ -16,12 +18,16 @@ class TextTilingPipeline(Segmenter):
     This segmenter replaces lexical similarity with sentence
     embedding similarity computed from a transformer model.
 
-    Pipeline:
-        1. Encode sentences into embeddings
-        2. Compute adjacent cosine similarities
-        3. Smooth similarity signal
-        4. Detect valley boundaries
-        5. Convert boundaries into segment lengths
+    `segment` runs the stages in this order:
+
+    1. Encode the sentences into embeddings (``embedder``).
+    2. Compute the similarity of each adjacent sentence pair (``similarity``).
+    3. Smooth the similarity signal (``smoother``).
+    4. Detect boundaries in the smoothed signal (``boundary_detector``).
+    5. Convert the boundaries into segment lengths (``postprocessor``).
+
+    Creating a pipeline sets the ``sentence_transformers`` logger to
+    ``ERROR`` and the transformers verbosity to error.
 
     Args:
         embedder: Embedder that turns sentences into vectors.
@@ -51,6 +57,18 @@ class TextTilingPipeline(Segmenter):
         hf_logging.set_verbosity_error()
 
     def segment(self, sentences: list[str]) -> SegmentationResult:
+        """Segment the sentences.
+
+        Args:
+            sentences: The sentences to segment, in order.
+
+        Returns:
+            The segmentation. Its ``metadata`` holds the intermediate values
+            of the stages: ``embeddings`` (from the embedder),
+            ``similarities`` (one per adjacent sentence pair),
+            ``smoothed`` (the smoothed similarities) and ``boundaries``
+            (from the boundary detector).
+        """
         start = time.perf_counter()
 
         embeddings = self.embedder.embed(sentences)
