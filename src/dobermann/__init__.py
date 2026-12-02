@@ -1,5 +1,10 @@
-# Public facing API. Algorithm stages live in their algorithm package:
-# `dobermann.segmenters.texttiling` and `dobermann.segmenters.graphseg`.
+"""Discourse segmentation: split texts into consecutive topical segments.
+
+This is the public facing API: the segmenters, their building blocks and the
+evaluator. The algorithm stages live in their algorithm package:
+`dobermann.segmenters.texttiling` and `dobermann.segmenters.graphseg`.
+"""
+
 from .document import Document
 from .embedders import Embedder, SentenceTransformerEmbedder
 from .evaluators import EvaluationResult, SegmentationEvaluator

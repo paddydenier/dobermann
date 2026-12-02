@@ -1,3 +1,5 @@
+"""The GraphSeg pipeline that wires the GraphSeg stages together."""
+
 import logging
 import time
 
@@ -13,16 +15,31 @@ from .smoothing import LabelSmoother
 
 
 class GraphSegPipeline(Segmenter):
-    """
-    Improved GraphSeg-style topic segmentation using sentence embeddings.
+    """Improved GraphSeg-style topic segmentation using sentence embeddings.
 
-    Pipeline:
-    1. Encode sentences
-    2. Build weighted similarity graph with positional decay
-    3. Detect communities
-    4. Convert communities -> ordered labels
-    5. Smooth labels with neighborhood majority vote
-    6. Convert smoothed labels -> segment lengths
+    `segment` runs the stages in this order:
+
+    1. Encode the sentences into embeddings (``embedder``).
+    2. Compute the pairwise sentence similarity matrix (``similarity``).
+    3. Build a weighted sentence graph from the matrix (``graph``).
+    4. Detect communities in the graph (``community_detector``).
+    5. Label each sentence with its community (``labeler``).
+    6. Smooth the labels with a window of 2 (``smoother``).
+    7. Convert the smoothed labels into segment lengths (``postprocessor``).
+
+    Creating a pipeline sets the ``sentence_transformers`` logger to
+    ``ERROR`` and the transformers verbosity to error.
+
+    Args:
+        embedder: Embedder that turns sentences into vectors.
+        similarity: Similarity matrix of all sentence embeddings.
+        graph: Builder of the sentence graph from the similarity matrix.
+        community_detector: Detector of communities in the sentence graph.
+        labeler: Labeler that turns the communities into one label per
+            sentence.
+        smoother: Smoother applied to the sentence labels.
+        postprocessor: Post-processor that turns the smoothed labels into
+            segment lengths.
     """
 
     def __init__(
@@ -49,6 +66,17 @@ class GraphSegPipeline(Segmenter):
         self.postprocessor = postprocessor
 
     def segment(self, sentences: list[str]) -> SegmentationResult:
+        """Segment the sentences.
+
+        Args:
+            sentences: The sentences to segment, in order.
+
+        Returns:
+            The segmentation. Its ``metadata`` holds the intermediate values
+            of the stages: ``embeddings`` (from the embedder),
+            ``similarity_matrix``, ``graph``, ``communities``, ``labels``
+            (one per sentence) and ``smoothed_labels``.
+        """
         start = time.perf_counter()
 
         embeddings = self.embedder.embed(sentences)

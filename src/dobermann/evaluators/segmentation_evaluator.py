@@ -1,3 +1,5 @@
+"""Evaluation of a segmentation against a reference segmentation."""
+
 import time
 from dataclasses import dataclass
 
@@ -10,14 +12,33 @@ from nltk.metrics import windowdiff as wd
 
 @dataclass(slots=True, frozen=True)
 class EvaluationResult:
-    """Segmentation evluation result container.
+    """Segmentation evaluation result container.
+
+    Returned by `SegmentationEvaluator.evaluate`. All scores are error
+    metrics computed with ``nltk.metrics``: lower is better. ``str()`` of a
+    result gives a table of the scores.
+
+    The Pk and WindowDiff window size ``k`` is computed from the reference
+    in several ways, stored under these keys:
+
+    - ``"small"``: half the 25th percentile of the reference segment
+      lengths, rounded, at least 1.
+    - ``"default"``: the length of ``ref_str`` divided by twice its number
+      of boundaries, rounded.
+    - ``"large"``: half the 75th percentile of the reference segment
+      lengths, rounded, at least 1.
+    - ``"nltk"`` (Pk only): ``k=None``, so nltk picks ``k`` itself.
 
     Attributes:
-        hyp_str: Hypothesized segmentation string representation.
-        ref_str: Reference (ground truth) segmentation string representation.
-        pk: Pk error metrics under different settings.
-        wd: WindowDiff error metrics under different settings.
-        ghd: Generalized Hamming Distance error metric
+        hyp_str: Hypothesized segmentation string representation: one
+            character per gap between adjacent sentences, ``"1"`` for a
+            boundary and ``"0"`` otherwise.
+        ref_str: Reference (ground truth) segmentation string
+            representation, in the same format as ``hyp_str``.
+        pk: Pk error metrics under different settings, keyed as above.
+        wd: WindowDiff error metrics under different settings, keyed as
+            above.
+        ghd: Generalized Hamming Distance error metric.
         runtime: Evaluation process execution time in seconds.
     """
 
@@ -62,11 +83,27 @@ class EvaluationResult:
 class SegmentationEvaluator:
     """Stateful evaluator for comparing segmentation results against ground truth.
 
-    Attributes:
+    It compares a hypothesized segmentation with a reference one, both given
+    as segment lengths, with the Pk, WindowDiff and Generalized Hamming
+    Distance metrics of ``nltk.metrics``. The costs configure the
+    Generalized Hamming Distance.
+
+    Args:
         ins_cost: Cost of inserting a boundary.
         del_cost: Cost of deleting a boundary.
-        shift_cost_coeff: Cost of shifting a boundary.
-        boundary_symbol: Character symbol that denotes a boundary.
+        shift_cost_coeff: Cost of shifting a boundary, per position it is
+            shifted.
+        boundary_symbol: Character symbol that denotes a boundary, passed to
+            the nltk metrics. The segmentation strings built from the segment
+            lengths always mark boundaries with ``"1"``.
+
+    Example:
+        >>> from dobermann import SegmentationEvaluator
+        >>> evaluator = SegmentationEvaluator()
+        >>> result = evaluator.evaluate(ref_len=[3, 2, 4], hyp_len=[3, 3, 3])
+        >>> result.ref_str, result.hyp_str
+        ('00101000', '00100100')
+        >>> print(result)
     """
 
     def __init__(
@@ -87,11 +124,16 @@ class SegmentationEvaluator:
         ref_len: list[int],
         hyp_len: list[int],
     ) -> EvaluationResult:
-        """Evaluation function
+        """Evaluate a hypothesized segmentation against a reference.
+
+        Raises ``ValueError`` if the two segmentations don't cover the same
+        number of sentences, if a segment length is not positive, or if the
+        reference has a single segment (no boundaries).
 
         Args:
             ref_len: Reference (ground truth) segment lengths.
-            hyp_len: Hypothesized segment lengths.
+            hyp_len: Hypothesized segment lengths, such as
+                `SegmentationResult.segment_lengths`.
 
         Returns:
             EvaluationResult: Evaluation result container.

@@ -1,3 +1,5 @@
+"""An embedder backed by a sentence-transformers model."""
+
 import logging
 from typing import TYPE_CHECKING
 
@@ -14,6 +16,15 @@ logger = logging.getLogger(__name__)
 
 
 class SentenceTransformerEmbedder(Embedder):
+    """Embedder backed by a sentence-transformers model.
+
+    Use `default` to load the default model, or pass a model you loaded
+    yourself.
+
+    Args:
+        model: The ``SentenceTransformer`` model that encodes the sentences.
+    """
+
     def __init__(self, model: "SentenceTransformer"):
         self._model = model
 
@@ -28,6 +39,10 @@ class SentenceTransformerEmbedder(Embedder):
             device: The device to run the model on, such as ``"cpu"``,
                 ``"cuda"`` or ``"cuda:0"``. ``None`` picks a device
                 automatically (a GPU if one is available).
+
+        Returns:
+            An embedder backed by a new ``SentenceTransformer`` model
+            ``sentence-transformers/all-MiniLM-L6-v2`` on the given device.
 
         Raises:
             ValueError: If a CUDA device is requested but CUDA is not
@@ -58,4 +73,13 @@ class SentenceTransformerEmbedder(Embedder):
         return str(self._model.device)
 
     def embed(self, sentences: list[str]) -> np.ndarray:
+        """Embed each sentence with the model.
+
+        Args:
+            sentences: The sentences to embed, in order.
+
+        Returns:
+            The model's embeddings, one row per sentence, as an array of
+            shape ``(len(sentences), embedding_dim)``.
+        """
         return self._model.encode(sentences)
