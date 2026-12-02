@@ -1,3 +1,9 @@
+"""TextTiling: segment where the similarity of adjacent sentences drops.
+
+`TextTiling` is the facade; `TextTilingPipeline` runs the stages, and each
+stage has a base class to implement your own variant of it.
+"""
+
 from .boundaries import AdaptiveValleyBoundaryDetector, BoundaryDetector
 from .pipeline import TextTilingPipeline
 from .postprocessing import BoundariesToLengthsPostProcessor, BoundaryPostProcessor
