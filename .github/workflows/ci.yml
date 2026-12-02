@@ -25,7 +25,7 @@ jobs:
           prune-cache: true
 
       - name: Install dependencies
-        run: uv sync --locked --dev
+        run: uv sync --locked --dev --group docs
 
       - name: Cache Hugging Face models
         uses: actions/cache@v6
@@ -41,6 +41,9 @@ jobs:
 
       - name: Format with Ruff
         run: make format-check
+
+      - name: Build docs
+        run: make docs SPHINXOPTS=-W
 
       - name: Test with pytest
         run: make test
